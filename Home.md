@@ -1,0 +1,7 @@
+# Welcome to the AOC'25 wiki!
+
+Here we will do a deep dive on problem space and performance analysis. For this year, a different GPU programming model was used each day.
+
+Each page will have it's own day referenced below:
+
+<TODO>
