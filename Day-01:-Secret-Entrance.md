@@ -26,25 +26,45 @@ Common setup:
 - Dial position starts at **50** (`start = 50`).
 - Iterates each signed rotation `elem`.
 
-#### Handling “big rotations” (e.g. `R1000`)
-
-Before applying the final modulo-100 movement, it normalizes `elem` into `[-100, 100]` by repeatedly adding/subtracting 100:
-
-- While `elem > 100`: `elem -= 100`
-- While `elem < -100`: `elem += 100`
-
-If running **Part 2** (`count_all=True`), each removed/added `100` increments the count by 1, matching the idea that **a full revolution passes 0 exactly once**.
-
 ```python
-while elem > 100:
-    elem -= 100
-    if cutlass.const_expr(count_all):
-        count += 1
+@cute.kernel
+def compute_kernel(data: cute.Tensor, out: cute.Tensor, count_all: cutlass.Constexpr):  # noqa: C901
+    tidx, _, _ = cute.arch.thread_idx()
+    if tidx == 0:
+        count = cute.Int32(0)
+        start = cute.Int32(50)
+        for row in cutlass.range(cute.size(data), unroll=32):
+            elem = cute.Int32(data[row])
+            prev = start
 
-while elem < -100:
-    elem += 100
-    if cutlass.const_expr(count_all):
-        count += 1
+            # clockwise rotation correction
+            while elem > 100:
+                elem -= 100
+                if cutlass.const_expr(count_all):
+                    count += 1
+
+            # counter-clockwise rotation correction
+            while elem < -100:
+                elem += 100
+                if cutlass.const_expr(count_all):
+                    count += 1
+
+            # perform the movement and bound to [0, 99]
+            start += elem
+            if start >= 100:
+                start -= 100
+            if start < 0:
+                start += 100
+
+            if cutlass.const_expr(count_all):
+                # add IFF we crossed or at zero
+                if prev != 0 and (start == 0 or (elem > 0) == (start < prev)):
+                    count += 1
+            else:
+                # add IFF we are at zero
+                if start == 0:
+                    count += 1
+        out[0] = count
 ```
 
 You'll see the code have a special conditional statement:
@@ -54,18 +74,6 @@ if cutlass.const_expr(count_all):
 ```
 
 This type of instruction informs CUTLASS to treat the passed boolean value as a compile-time known value when doing JIT kernel generation. This results in optimal code for each part without any extra work being done.
-
-#### Apply the movement on the dial
-
-It updates position with wrap-around into `[0, 99]`:
-
-```python
-start += elem
-if start >= 100:
-    start -= 100
-if start < 0:
-    start += 100
-```
 
 ### Part 1 counting logic (end-of-rotation only)
 
