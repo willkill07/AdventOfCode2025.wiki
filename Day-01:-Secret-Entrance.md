@@ -1,6 +1,27 @@
+## AOC Community Fun Challenge
+
+Featured Subreddit: /r/{insert your programming language here!} e.g. [/r/perl](https://old.reddit.com/r/perl)
+
+> "Now I have a machine gun. Ho-ho-ho."
+> — Hans Gruber, Die Hard (1988)
+> ([Obligatory XKCD](https://xkcd.com/705/))
+> (Die Hard is absolutely a Christmas movie and you will not change my mind)
+
+We'll start off with an easy one today. Here's some ideas for your inspiration:
+
+- Tell us why you chose this programming language
+- Tell us what you learned about this programming language
+- Solve today's puzzle by doing something funky with this programming language
+  - GOTO, exec, and eval are fair game - everyone likes spaghetti, right?
+  - The worse the code, the better we like it
+  - To be fair, we like good code too!
+
+
+Well, although in "Python" the language I chose to solve today's problem in is a domain specific language (DSL) called CuTe. So I think it's pretty _cute_ to reference today's language through `/r/cute`. The first problem of the year is usually pretty easy overall, but with simplicity comes challenges. Namely, I have decided ahead of time to solve every single day with solutions running on a GPU. The only problem with that is not all problems are inherently parallelizable. So there is some sweet irony in having Day 1 running completely on a GPU but only running on a single thread :)
+
 ## Solution
 
-`day01.py` solves both parts by **simulating the safe dial mod 100**, but it does it on the GPU using **CuPy + CUTLASS/CUTE** with a single-thread kernel (only `tidx == 0` actually runs the loop).
+`day01.py` solves both parts by **simulating the safe dial mod 100**, but it does it on the GPU using **CuTe** with a single-thread kernel (only `tidx == 0` actually runs the loop).
 
 ### Input parsing (`read_input`)
 - Reads `inputs/day01.in` line-by-line.
@@ -73,7 +94,7 @@ You'll see the code have a special conditional statement:
 if cutlass.const_expr(count_all):
 ```
 
-This type of instruction informs CUTLASS to treat the passed boolean value as a compile-time known value when doing JIT kernel generation. This results in optimal code for each part without any extra work being done.
+This type of instruction informs CUTLASS to treat the passed boolean value as a compile-time known value when doing JIT kernel generation. This results in optimal code for each part without any extra work being done!
 
 ### Part 1 counting logic (end-of-rotation only)
 
