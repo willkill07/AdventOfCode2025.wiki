@@ -94,7 +94,7 @@ with prof("Part 1"):
     r1 = int(cp.sum(ids[invalid_mask]))
 ```
 
-### Part 2 (“X repeated at least twice”)
+## Part 2 (“X repeated at least twice”)
 
 - Creates a boolean `invalid` mask (same length as `ids`).
 - For each possible **chunk width** `w` from `1` to `max_digits//2`:
