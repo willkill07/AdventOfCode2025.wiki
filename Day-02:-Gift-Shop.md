@@ -27,6 +27,7 @@ Today's solution relies entirely on cupy, a GPU accelerated version of numpy :)
 ## Avoiding filthy fifthglyph
 
 I wrote a utility library that exposed functions as different names:
+
 ```python
 import nvtx
 
@@ -60,6 +61,7 @@ prof = nvtx.annotate
 
 We do a load of the file in numpy, then split the low half and high half of each into their own arrays. We then explode the ranges to create a large array of IDs and compute index offsets for each problem. Finally we precompute the digit length for each numerical id.
 
+```
 with prof("Input Parsing"):
     parts = np.loadtxt("inputs/day02.in", str, "#", ",")
     split = np.char.partition(parts, "-")
