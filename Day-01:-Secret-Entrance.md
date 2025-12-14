@@ -1,4 +1,6 @@
-## AOC Community Fun Challenge
+Solution: [day01.py](https://github.com/willkill07/AdventOfCode2025/blob/main/day01.py)
+
+# AOC Community Fun Challenge
 
 Featured Subreddit: /r/{insert your programming language here!} e.g. [/r/perl](https://old.reddit.com/r/perl)
 
@@ -19,11 +21,11 @@ We'll start off with an easy one today. Here's some ideas for your inspiration:
 
 Well, although in "Python" the language I chose to solve today's problem in is a domain specific language (DSL) called CuTe. So I think it's pretty _cute_ to reference today's language through `/r/cute`. The first problem of the year is usually pretty easy overall, but with simplicity comes challenges. Namely, I have decided ahead of time to solve every single day with solutions running on a GPU. The only problem with that is not all problems are inherently parallelizable. So there is some sweet irony in having Day 1 running completely on a GPU but only running on a single thread :)
 
-## Solution
+# Solution
 
 `day01.py` solves both parts by **simulating the safe dial mod 100**, but it does it on the GPU using **CuTe** with a single-thread kernel (only `tidx == 0` actually runs the loop).
 
-### Input parsing (`read_input`)
+## Input parsing (`read_input`)
 - Reads `inputs/day01.in` line-by-line.
 - Converts each rotation like `L68` / `R14` into a **signed integer**:
   - `L` becomes **negative**, `R` becomes **positive** (`signs * counts`).
@@ -41,7 +43,7 @@ def read_input() -> cute.Tensor:
         return from_dlpack(joined)
 ```
 
-### Core simulation (`compute_kernel`)
+## Core simulation (`compute_kernel`)
 
 Common setup:
 - Dial position starts at **50** (`start = 50`).
@@ -96,7 +98,7 @@ if cutlass.const_expr(count_all):
 
 This type of instruction informs CUTLASS to treat the passed boolean value as a compile-time known value when doing JIT kernel generation. This results in optimal code for each part without any extra work being done!
 
-### Part 1 counting logic (end-of-rotation only)
+## Part 1 counting logic (end-of-rotation only)
 
 For Part 1 (`count_all=False`), it increments the answer **only when the dial ends exactly at 0** after a rotation:
 
@@ -107,7 +109,7 @@ else:
         count += 1
 ```
 
-### Part 2 counting logic (any click hits 0)
+## Part 2 counting logic (any click hits 0)
 
 For Part 2 (`count_all=True`), it counts:
 1) **Full extra revolutions** (the `±100` normalization loops), and
@@ -128,7 +130,7 @@ if cutlass.const_expr(count_all):
         count += 1
 ```
 
-## Performance Analysis
+# Performance Analysis
 
 We can profile the application using NVIDIA Nsight Systems:
 
