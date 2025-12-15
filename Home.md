@@ -5,3 +5,4 @@ Here we will do a deep dive on problem space and performance analysis. For this 
 Each page will have it's own day referenced below:
 
 * [Day 01](https://github.com/willkill07/AdventOfCode2025/wiki/Day-01:-Secret-Entrance)
+* [Day 02](https://github.com/willkill07/AdventOfCode2025/wiki/Day-02:-Gift-Shop)
